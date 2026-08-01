@@ -1,0 +1,145 @@
+[
+  {
+    "id": "customer-orders",
+    "name": "Find orders for one customer",
+    "summary": "An indexed lookup uses a nested loop to find related orders.",
+    "sql": "SELECT o.id, o.total FROM customers c JOIN orders o ON o.customer_id = c.id WHERE c.id = 42;",
+    "root": {
+      "nodeType": "Nested Loop",
+      "relation": null,
+      "indexName": null,
+      "joinType": "Inner",
+      "startupCost": 0.42,
+      "totalCost": 12.77,
+      "planRows": 5,
+      "actualRows": 5,
+      "actualTotalTimeMs": 0.214,
+      "actualLoops": 1,
+      "filter": null,
+      "children": [
+        {
+          "nodeType": "Index Scan",
+          "relation": "customers",
+          "indexName": "customers_pkey",
+          "joinType": null,
+          "startupCost": 0.28,
+          "totalCost": 8.29,
+          "planRows": 1,
+          "actualRows": 1,
+          "actualTotalTimeMs": 0.031,
+          "actualLoops": 1,
+          "filter": "id = 42",
+          "children": []
+        },
+        {
+          "nodeType": "Index Scan",
+          "relation": "orders",
+          "indexName": "orders_customer_id_idx",
+          "joinType": null,
+          "startupCost": 0.14,
+          "totalCost": 4.38,
+          "planRows": 5,
+          "actualRows": 5,
+          "actualTotalTimeMs": 0.066,
+          "actualLoops": 1,
+          "filter": "customer_id = customers.id",
+          "children": []
+        }
+      ]
+    }
+  },
+  {
+    "id": "daily-sales-summary",
+    "name": "Summarize daily sales",
+    "summary": "A hash join combines broad table scans before sorting the summary.",
+    "sql": "SELECT o.order_day, sum(o.total) FROM orders o JOIN customers c ON c.id = o.customer_id GROUP BY o.order_day ORDER BY o.order_day;",
+    "root": {
+      "nodeType": "Aggregate",
+      "relation": null,
+      "indexName": null,
+      "joinType": null,
+      "startupCost": 104.12,
+      "totalCost": 118.44,
+      "planRows": 30,
+      "actualRows": 30,
+      "actualTotalTimeMs": 3.842,
+      "actualLoops": 1,
+      "filter": null,
+      "children": [
+        {
+          "nodeType": "Sort",
+          "relation": null,
+          "indexName": null,
+          "joinType": null,
+          "startupCost": 104.12,
+          "totalCost": 104.20,
+          "planRows": 240,
+          "actualRows": 240,
+          "actualTotalTimeMs": 3.211,
+          "actualLoops": 1,
+          "filter": null,
+          "children": [
+            {
+              "nodeType": "Hash Join",
+              "relation": null,
+              "indexName": null,
+              "joinType": "Inner",
+              "startupCost": 12.20,
+              "totalCost": 89.60,
+              "planRows": 240,
+              "actualRows": 240,
+              "actualTotalTimeMs": 2.451,
+              "actualLoops": 1,
+              "filter": "c.id = o.customer_id",
+              "children": [
+                {
+                  "nodeType": "Seq Scan",
+                  "relation": "orders",
+                  "indexName": null,
+                  "joinType": null,
+                  "startupCost": 0.00,
+                  "totalCost": 52.10,
+                  "planRows": 2400,
+                  "actualRows": 2400,
+                  "actualTotalTimeMs": 1.130,
+                  "actualLoops": 1,
+                  "filter": null,
+                  "children": []
+                },
+                {
+                  "nodeType": "Hash",
+                  "relation": null,
+                  "indexName": null,
+                  "joinType": null,
+                  "startupCost": 8.80,
+                  "totalCost": 8.80,
+                  "planRows": 120,
+                  "actualRows": 120,
+                  "actualTotalTimeMs": 0.420,
+                  "actualLoops": 1,
+                  "filter": null,
+                  "children": [
+                    {
+                      "nodeType": "Seq Scan",
+                      "relation": "customers",
+                      "indexName": null,
+                      "joinType": null,
+                      "startupCost": 0.00,
+                      "totalCost": 8.80,
+                      "planRows": 120,
+                      "actualRows": 120,
+                      "actualTotalTimeMs": 0.180,
+                      "actualLoops": 1,
+                      "filter": null,
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

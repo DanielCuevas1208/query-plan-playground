@@ -1,0 +1,20 @@
+# Maven
+target/
+.mvn/timing.properties
+
+# IDEs
+.idea/
+*.iml
+.vscode/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Local environment overrides
+.env
+application-local.yml
+
+# Test and build output
+*.log
+coverage/
