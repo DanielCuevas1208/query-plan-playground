@@ -6,20 +6,47 @@ const state = {
 
 const byId = (id) => document.getElementById(id);
 
-async function fetchJson(url) {
-    const response = await fetch(url);
+async function requestJson(url, options = {}) {
+    const response = await fetch(url, options);
     if (!response.ok) {
-        throw new Error(`Request failed with status ${response.status}`);
+        let message = `Request failed with status ${response.status}`;
+        try {
+            const body = await response.json();
+            if (body.message) {
+                message = body.message;
+            }
+        } catch {
+            // Keep the HTTP status when the server has no JSON error body.
+        }
+        throw new Error(message);
     }
     return response.json();
 }
 
+async function fetchJson(url) {
+    return requestJson(url);
+}
+
+function setStatusLabel(label) {
+    const status = byId("status-label");
+    status.replaceChildren();
+    const dot = document.createElement("span");
+    dot.className = "status-dot";
+    status.append(dot, document.createTextNode(label));
+}
+
+function setImportStatus(message, isError = false) {
+    const status = byId("import-status");
+    status.classList.toggle("error", isError);
+    status.textContent = message;
+}
+
 function formatNumber(value) {
-    return value === null || value === undefined ? "—" : new Intl.NumberFormat().format(value);
+    return value === null || value === undefined ? "â€”" : new Intl.NumberFormat().format(value);
 }
 
 function formatDecimal(value) {
-    return value === null || value === undefined ? "—" : Number(value).toFixed(2);
+    return value === null || value === undefined ? "â€”" : Number(value).toFixed(2);
 }
 
 function renderPlanList() {
@@ -45,13 +72,13 @@ function renderMetrics(root) {
     byId("metric-estimated").textContent = formatNumber(root.planRows);
     byId("metric-actual").textContent = formatNumber(root.actualRows);
     byId("metric-time").textContent = root.actualTotalTimeMs === null || root.actualTotalTimeMs === undefined
-        ? "—"
+        ? "â€”"
         : `${Number(root.actualTotalTimeMs).toFixed(3)} ms`;
 }
 
 function nodeMeta(node) {
-    const relation = node.relation ? ` · ${node.relation}` : "";
-    return `cost ${formatDecimal(node.totalCost)} · ${formatNumber(node.planRows)} rows${relation}`;
+    const relation = node.relation ? ` Â· ${node.relation}` : "";
+    return `cost ${formatDecimal(node.totalCost)} Â· ${formatNumber(node.planRows)} rows${relation}`;
 }
 
 function createTreeNode(node, path) {
@@ -115,13 +142,43 @@ function renderPlan(view) {
     state.explanations = new Map(view.explanations.map((item) => [item.path, item]));
     byId("plan-name").textContent = view.plan.name;
     byId("plan-summary").textContent = view.plan.summary;
-    byId("plan-sql").textContent = view.plan.sql;
+    byId("plan-sql").textContent = view.plan.sql || "No SQL text was included in this EXPLAIN file.";
     renderMetrics(view.plan.root);
     renderTree(view.plan.root);
     selectNode("0");
+    setStatusLabel(view.plan.id === "imported-plan" ? "Imported plan" : "Bundled fixtures");
     document.querySelectorAll(".plan-option").forEach((button) => {
         button.classList.toggle("active", button.dataset.planId === view.plan.id);
     });
+}
+
+async function importSelectedPlan(event) {
+    event.preventDefault();
+    const file = byId("plan-file").files[0];
+    if (!file) {
+        setImportStatus("Choose a JSON file first.", true);
+        return;
+    }
+
+    const button = byId("import-button");
+    button.disabled = true;
+    setImportStatus("Reading the plan...");
+    try {
+        const view = await requestJson("/api/plans/import", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: await file.text()
+        });
+        renderPlan(view);
+        byId("loading").hidden = true;
+        byId("plan-view").hidden = false;
+        byId("error").hidden = true;
+        setImportStatus("Imported for this session.");
+    } catch (error) {
+        setImportStatus(error.message, true);
+    } finally {
+        button.disabled = false;
+    }
 }
 
 async function loadPlan(id) {
@@ -154,5 +211,11 @@ async function start() {
         showError(error.message);
     }
 }
+
+byId("import-form").addEventListener("submit", importSelectedPlan);
+byId("plan-file").addEventListener("change", (event) => {
+    const file = event.target.files[0];
+    byId("file-label").textContent = file ? file.name : "Choose JSON file";
+});
 
 start();
