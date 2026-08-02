@@ -14,7 +14,7 @@
             <span class="brand-mark">QP</span>
             <span>Query Plan Playground</span>
         </a>
-        <span class="status-pill"><span class="status-dot"></span>Bundled fixtures</span>
+        <span id="status-label" class="status-pill"><span class="status-dot"></span>Bundled fixtures</span>
     </header>
 
     <main class="workspace">
@@ -24,6 +24,19 @@
                 <span id="plan-count" class="count-label">0 plans</span>
             </div>
             <div id="plan-list" class="plan-list"></div>
+            <form id="import-form" class="import-panel">
+                <div class="import-heading">
+                    <span class="eyebrow">Import</span>
+                    <span class="import-format">JSON</span>
+                </div>
+                <p class="import-help">Inspect one PostgreSQL EXPLAIN (FORMAT JSON) file.</p>
+                <label class="file-picker" for="plan-file">
+                    <span id="file-label">Choose JSON file</span>
+                    <input id="plan-file" type="file" accept=".json,application/json">
+                </label>
+                <button id="import-button" class="import-button" type="submit">Inspect file</button>
+                <p id="import-status" class="import-status" aria-live="polite">Imports stay in memory.</p>
+            </form>
             <div class="sidebar-note">
                 <span class="note-icon">i</span>
                 <p>Select a plan to inspect each execution step and its evidence.</p>
@@ -46,22 +59,22 @@
                 <section class="metrics" aria-label="Plan metrics">
                     <div class="metric-card">
                         <span class="metric-label">Total cost</span>
-                        <strong id="metric-cost">—</strong>
+                        <strong id="metric-cost">â€”</strong>
                         <span class="metric-foot">planner estimate</span>
                     </div>
                     <div class="metric-card">
                         <span class="metric-label">Estimated rows</span>
-                        <strong id="metric-estimated">—</strong>
+                        <strong id="metric-estimated">â€”</strong>
                         <span class="metric-foot">root output</span>
                     </div>
                     <div class="metric-card">
                         <span class="metric-label">Actual rows</span>
-                        <strong id="metric-actual">—</strong>
+                        <strong id="metric-actual">â€”</strong>
                         <span class="metric-foot">fixture observation</span>
                     </div>
                     <div class="metric-card accent-card">
                         <span class="metric-label">Actual time</span>
-                        <strong id="metric-time">—</strong>
+                        <strong id="metric-time">â€”</strong>
                         <span class="metric-foot">milliseconds</span>
                     </div>
                 </section>
@@ -87,7 +100,7 @@
                         </div>
                         <div id="explanation" class="explanation"></div>
                         <div class="query-block">
-                            <span class="eyebrow">SQL sample</span>
+                            <span class="eyebrow">SQL text</span>
                             <code id="plan-sql"></code>
                         </div>
                     </aside>
