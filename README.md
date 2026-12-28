@@ -1,31 +1,8 @@
 # Query Plan Playground
 
-Explore how PostgreSQL turns SQL into scans, joins, sorts, and result estimates.
+Explore a PostgreSQL query plan one node at a time. Follow scans and joins through the tree and inspect the row estimates and costs behind each step.
 
-## Value
-
-This supporting project turns PostgreSQL plan snapshots into navigable trees with cost and row evidence.
-
-The interface links each node to a short explanation rule. It keeps planner choices visible during database study.
-
-The browser loads bundled fixtures or one local PostgreSQL EXPLAIN JSON file. Imports stay in memory.
-
-## Architecture
-
-| Area | Responsibility |
-| --- | --- |
-| `PlanCatalog` | Loads validated plan fixtures from the classpath. |
-| `PlanExplainer` | Walks each tree and applies deterministic rules. |
-| `PostgresqlPlanImporter` | Validates standard PostgreSQL JSON and maps nodes to the shared domain model. |
-| `PlanController` | Serves fixtures and transient import results. |
-| `static/` | Provides the browser tree, node inspector, and file import control. |
-| `db/` | Defines optional PostgreSQL tables, indexes, and sample rows. |
-
-The API separates fixture loading from explanation rules. The browser consumes the same JSON used by tests.
-
-PostgresqlPlanImporter validates standard PostgreSQL JSON before it reaches the shared explanation pipeline.
-
-PlanController serves bundled fixtures and transient import results.
+[Development plan and acceptance checks](DIRECTION.md)
 
 ## Setup
 
@@ -60,6 +37,31 @@ Stop the optional database with this command.
 ```powershell
 docker compose down
 ```
+
+## Exploring a plan
+
+The viewer turns PostgreSQL plan snapshots into navigable trees with cost and row evidence.
+
+The interface links each node to a short explanation rule. It keeps planner choices visible during database study.
+
+The browser loads bundled fixtures or one local PostgreSQL EXPLAIN JSON file. Imports stay in memory.
+
+## Architecture
+
+| Area | Responsibility |
+| --- | --- |
+| `PlanCatalog` | Loads validated plan fixtures from the classpath. |
+| `PlanExplainer` | Walks each tree and applies deterministic rules. |
+| `PostgresqlPlanImporter` | Validates standard PostgreSQL JSON and maps nodes to the shared domain model. |
+| `PlanController` | Serves fixtures and transient import results. |
+| `static/` | Provides the browser tree, node inspector, and file import control. |
+| `db/` | Defines optional PostgreSQL tables, indexes, and sample rows. |
+
+The API separates fixture loading from explanation rules. The browser consumes the same JSON used by tests.
+
+PostgresqlPlanImporter validates standard PostgreSQL JSON before it reaches the shared explanation pipeline.
+
+PlanController serves bundled fixtures and transient import results.
 
 ## API
 
@@ -118,8 +120,6 @@ Run the full verification command.
 mvn verify
 ```
 
-Status: JavaScript syntax check passed. Maven verification remains pending because Maven is unavailable in this workspace.
-
 The deterministic suite covers fixture loading, tree traversal, scan rules, join rules, and PostgreSQL JSON import validation.
 
 CI runs mvn verify on Java 21 for pushes and pull requests.
@@ -143,4 +143,3 @@ Status: Release 2 is complete. Releases 3, 4, and 5 remain.
 - [ ] Release 5: Compare alternative plans with shared node paths.
 
 Each roadmap item remains an independent release.
-
